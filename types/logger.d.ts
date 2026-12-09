@@ -38,9 +38,12 @@ export declare const serializeError: (error: unknown) => {
     error: unknown;
 };
 /**
- * One log line per request, tied to its request ID. 5xx errors include the stack.
+ * Middleware: sets `c.var.logger` and writes one JSON line per request, tied to the
+ * request ID. 5xx errors include the stack. Use after `requestId()` and `config()`.
  *
- * @param {(c: import('hono').Context) => LogLevel} getLevel
+ * @param {{ level?: LogLevel }} [options] Defaults to LOG_LEVEL from config, then `info`.
  */
-export declare const requestLogger: (getLevel: (c: import('hono').Context) => LogLevel) => import("hono").MiddlewareHandler<{}>;
+export declare const logger: ({ level }?: {
+    level?: LogLevel;
+}) => import("hono").MiddlewareHandler<{}>;
 export {};

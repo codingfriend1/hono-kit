@@ -1,4 +1,5 @@
-import { createRoute, createRouter, requireRole, z } from '../../../src/index.js'
+import { createRoute, z } from '@hono/zod-openapi'
+import { createRouter, requireRole } from '../../../src/index.js'
 
 /** A hand-written route: admins only. */
 export const adminRoutes = createRouter().openapi(

@@ -1,11 +1,10 @@
-export { createApp } from './app.js';
+/// <reference path="./types.d.ts" />
+export { config, defineConfig, baseConfig, list, flag } from './config.js';
+export { logger, createLogger, serializeError } from './logger.js';
+export { cors, bodyLimit, database, rateLimit, health, apiReference } from './middleware.js';
+export { auth, passwordless, passwordlessOptions, requireAuth, requireRole, optionalAuth, currentUser, hasRole, } from './auth.js';
+export { onError, notFound, validationHook, problems, problemDetails, createProblemTypeRegistry, } from './errors.js';
 export { createRouter } from './router.js';
-export { defineConfig, baseConfig, list, flag } from './config.js';
-export { problems, problemDetails, createProblemTypeRegistry } from './errors.js';
-export { createLogger, serializeError } from './logger.js';
-export { passwordless, requireAuth, requireRole, optionalAuth, currentUser, hasRole, getAuth, } from './auth.js';
 export { crud } from './crud.js';
 export { paginate, pageQuery, pageOf } from './pagination.js';
-export { rateLimit } from './rate-limit.js';
 export { sendEmail } from './email.js';
-export { createRoute, z } from '@hono/zod-openapi';

@@ -1,4 +1,4 @@
-import { TEST_DB } from './app.js'
+import { TEST_DB } from './middleware.js'
 
 /**
  * @typedef {object} TestOptions
@@ -24,7 +24,6 @@ export function testApp(app, { db, env: overrides = {} }) {
     EMAIL_FROM: 'test@example.com',
     ENVIRONMENT: 'test',
     LOG_LEVEL: 'silent',
-    DOCS_ENABLED: 'true',
     BETTER_AUTH_SECRET: 'test-secret-that-is-at-least-32-characters-long',
     EMAIL: { send: async (/** @type {any} */ email) => void emails.push(email) },
     [TEST_DB]: db,

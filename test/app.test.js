@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { setup } from './setup.js'
 
-describe('createApp', () => {
+describe('app', () => {
   it('serves health checks', async () => {
     const { request } = await setup()
     expect(await (await request('/health')).json()).toEqual({ status: 'ok' })
@@ -53,13 +53,6 @@ describe('createApp', () => {
       expect.arrayContaining(['/health', '/ready', '/notes', '/notes/{id}', '/admin/stats']),
     )
     expect((await request('/docs')).status).toBe(200)
-  })
-
-  it('hides docs when DOCS_ENABLED is false', async () => {
-    const { app, db } = await setup()
-    const { testApp } = await import('../src/test.js')
-    const { request } = testApp(app, { db, env: { DOCS_ENABLED: 'false' } })
-    expect((await request('/openapi.json')).status).toBe(404)
   })
 
   it('fails clearly when a setting is missing', async () => {

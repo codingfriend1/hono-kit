@@ -1,4 +1,4 @@
-import { TEST_DB } from './app.js';
+import { TEST_DB } from './middleware.js';
 export type TestOptions = {
     /**
      * From `testDatabase()` in `/d1/test` or `/neon/test`.
@@ -32,7 +32,6 @@ export declare function testApp<App extends import('hono').Hono<any, any, any>>(
         EMAIL_FROM: string;
         ENVIRONMENT: string;
         LOG_LEVEL: string;
-        DOCS_ENABLED: string;
         BETTER_AUTH_SECRET: string;
         EMAIL: {
             send: (/** @type {any} */ email: any) => Promise<undefined>;

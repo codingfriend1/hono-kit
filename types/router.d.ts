@@ -1,6 +1,8 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 /**
- * A router whose validation errors are Problem Details and whose context
- * has `db`, `user`, `session`, `config`, and `logger`. Use one per feature.
+ * Shorthand for `new OpenAPIHono({ defaultHook: validationHook })`, so validation
+ * errors are Problem Details. Use it for the app and each feature router.
  */
-export declare const createRouter: () => OpenAPIHono<import('./types.js').KitEnv, {}, '/'>;
+export declare const createRouter: () => OpenAPIHono<{
+    Variables: {};
+}, {}, '/'>;

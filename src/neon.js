@@ -12,13 +12,17 @@ export * from './db/auth-tables.pg.js'
 import { authTables } from './db/auth-tables.pg.js'
 
 /**
- * Connects through a Hyperdrive binding. Hyperdrive pools connections globally,
+ * Database adapter for a Hyperdrive binding to Neon.
+ *
+ * @example app.use(database(neon()))
+ *
+ * Hyperdrive pools connections globally,
  * so a client per request is fast.
  *
  * @param {{ binding?: string }} [options]
- * @returns {import('./d1.js').DatabaseAdapter}
+ * @returns {import('./middleware.js').DatabaseAdapter}
  */
-export const database = ({ binding = 'HYPERDRIVE' } = {}) => ({
+export const neon = ({ binding = 'HYPERDRIVE' } = {}) => ({
   provider: 'pg',
   tables: authTables,
   connect: async (env) => {

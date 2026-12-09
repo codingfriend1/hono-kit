@@ -19,7 +19,6 @@ export const baseConfig = {
   ALLOWED_ORIGINS: list(),
   ENVIRONMENT: z.enum(['development', 'test', 'production']).default('production'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
-  DOCS_ENABLED: flag().default(true),
 }
 
 /** @typedef {z.infer<z.ZodObject<typeof baseConfig>>} BaseConfig */
@@ -33,7 +32,8 @@ export const baseConfig = {
  * @returns {(env: object) => z.infer<z.ZodObject<Shape>>}
  */
 export function defineConfig(shape) {
-  const schema = z.object(shape)
+  // Loose: other env values and bindings pass through unvalidated.
+  const schema = z.looseObject(shape)
   /** @type {WeakMap<object, any>} */
   const cache = new WeakMap()
   return (env) => {
@@ -44,5 +44,22 @@ export function defineConfig(shape) {
       cache.set(env, result.data)
     }
     return cache.get(env)
+  }
+}
+
+/**
+ * Middleware: validates the env once and sets `c.var.config`.
+ * Always checks APP_NAME, APP_URL, ALLOWED_ORIGINS, ENVIRONMENT, and LOG_LEVEL.
+ *
+ * @example app.use(config({ STRIPE_KEY: z.string() }))
+ *
+ * @param {z.ZodRawShape} [shape] Extra settings to validate.
+ * @returns {import('hono').MiddlewareHandler}
+ */
+export function config(shape = {}) {
+  const read = defineConfig({ ...baseConfig, ...shape })
+  return async (c, next) => {
+    c.set('config', /** @type {any} */ (read(c.env)))
+    await next()
   }
 }

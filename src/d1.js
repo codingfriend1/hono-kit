@@ -11,20 +11,14 @@ export * from './db/auth-tables.sqlite.js'
 import { authTables } from './db/auth-tables.sqlite.js'
 
 /**
- * @typedef {object} DatabaseAdapter
- * @property {'sqlite' | 'pg'} provider
- * @property {Record<string, any>} tables Auth tables for Better Auth
- * @property {(env: Record<string, any>) => Promise<{ db: any, close: () => Promise<void> }>} connect
- * @property {(db: any) => Promise<unknown>} ping
- */
-
-/**
- * Connects to a D1 binding.
+ * Database adapter for a D1 binding.
+ *
+ * @example app.use(database(d1()))
  *
  * @param {{ binding?: string }} [options]
- * @returns {DatabaseAdapter}
+ * @returns {import('./middleware.js').DatabaseAdapter}
  */
-export const database = ({ binding = 'DB' } = {}) => ({
+export const d1 = ({ binding = 'DB' } = {}) => ({
   provider: 'sqlite',
   tables: authTables,
   connect: async (env) => ({ db: drizzle(env[binding]), close: async () => {} }),

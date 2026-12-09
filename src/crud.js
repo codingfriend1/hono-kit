@@ -41,7 +41,7 @@ const pascal = (value) =>
  * @template {string} [Owner=never]
  * @param {T} table
  * @param {CrudOptions<T, Owner>} [options]
- * @returns {import('@hono/zod-openapi').OpenAPIHono<import('./types.js').KitEnv, import('./crud.types.js').CrudSchema<T, Owner>, '/'>}
+ * @returns {import('@hono/zod-openapi').OpenAPIHono<import('hono').Env, import('./crud.types.js').CrudSchema<T, Owner>, '/'>}
  */
 export function crud(table, options = {}) {
   const name = options.name ?? pascal(getTableName(table))
@@ -103,15 +103,23 @@ export function crud(table, options = {}) {
   }
   const missing = { 404: problemDetailsResponse(404) }
 
-  /** @param {import('hono').Context<import('./types.js').KitEnv>} c */
+  /** @param {import('hono').Context} c */
   const owner = (c) => (ownedBy ? eq(columns[ownedBy], currentUser(c).id) : undefined)
-  /** @param {import('hono').Context<import('./types.js').KitEnv>} c @param {string} value */
+  /** @param {import('hono').Context} c @param {string} value */
   const byId = (c, value) => and(eq(id, value), owner(c))
   /** @param {string} value */
   const notFound = (value) =>
     problems.create('NOT_FOUND', { detail: `${name} ${value} does not exist` })
 
   const router = /** @type {any} */ (createRouter())
+  if (auth !== false) {
+    router.openAPIRegistry.registerComponent('securitySchemes', 'session', {
+      type: 'apiKey',
+      in: 'cookie',
+      name: 'better-auth.session_token',
+      description: 'Session cookie set by signing in',
+    })
+  }
   const t = /** @type {any} */ (table)
 
   if (only.includes('list')) {

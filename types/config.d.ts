@@ -23,10 +23,6 @@ export declare const baseConfig: {
         silent: "silent";
         warn: "warn";
     }>>;
-    DOCS_ENABLED: z.ZodDefault<z.ZodPipe<z.ZodEnum<{
-        false: "false";
-        true: "true";
-    }>, z.ZodTransform<boolean, "false" | "true">>>;
 };
 export type BaseConfig = z.infer<z.ZodObject<typeof baseConfig>>;
 /** @typedef {z.infer<z.ZodObject<typeof baseConfig>>} BaseConfig */
@@ -39,3 +35,13 @@ export type BaseConfig = z.infer<z.ZodObject<typeof baseConfig>>;
  * @returns {(env: object) => z.infer<z.ZodObject<Shape>>}
  */
 export declare function defineConfig<Shape extends z.ZodRawShape>(shape: Shape): (env: object) => z.infer<z.ZodObject<Shape>>;
+/**
+ * Middleware: validates the env once and sets `c.var.config`.
+ * Always checks APP_NAME, APP_URL, ALLOWED_ORIGINS, ENVIRONMENT, and LOG_LEVEL.
+ *
+ * @example app.use(config({ STRIPE_KEY: z.string() }))
+ *
+ * @param {z.ZodRawShape} [shape] Extra settings to validate.
+ * @returns {import('hono').MiddlewareHandler}
+ */
+export declare function config(shape?: z.ZodRawShape): import('hono').MiddlewareHandler;

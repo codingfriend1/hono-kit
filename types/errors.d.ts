@@ -24,9 +24,17 @@ export declare const problems: {
     create: (key: ProblemKey, options?: ProblemOptions) => import('hono-problem-details').ProblemDetailsError;
     types: () => ProblemKey[];
 };
-export declare const errorHandler: import("hono").ErrorHandler;
-export declare const notFoundHandler: () => never;
-/** Invalid input becomes a 422 with an `errors` array of `{ field, message, code }`. */
+/**
+ * For `app.onError()`: every error becomes Problem Details. Unexpected errors become
+ * a generic 500; `logger()` records the details.
+ */
+export declare const onError: () => import("hono").ErrorHandler;
+/** For `app.notFound()`: unknown routes become a 404 problem. */
+export declare const notFound: () => () => never;
+/**
+ * For `new OpenAPIHono({ defaultHook: validationHook })`: invalid input becomes
+ * a 422 problem with an `errors` array of `{ field, message, code }`.
+ */
 export declare const validationHook: (result: {
     success: true;
     data: unknown;

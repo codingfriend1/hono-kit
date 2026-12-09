@@ -40,11 +40,19 @@ export const problems = createProblemTypeRegistry(
   { autoCode: true },
 )
 
-export const errorHandler = problemDetailsHandler({ autoInstance: true })
+/**
+ * For `app.onError()`: every error becomes Problem Details. Unexpected errors become
+ * a generic 500; `logger()` records the details.
+ */
+export const onError = () => problemDetailsHandler({ autoInstance: true })
 
-export const notFoundHandler = () => {
+/** For `app.notFound()`: unknown routes become a 404 problem. */
+export const notFound = () => () => {
   throw problems.create('NOT_FOUND', { detail: 'No route matches this path' })
 }
 
-/** Invalid input becomes a 422 with an `errors` array of `{ field, message, code }`. */
+/**
+ * For `new OpenAPIHono({ defaultHook: validationHook })`: invalid input becomes
+ * a 422 problem with an `errors` array of `{ field, message, code }`.
+ */
 export const validationHook = zodProblemHook()

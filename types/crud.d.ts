@@ -49,7 +49,7 @@ export type CrudOptions<T extends import('drizzle-orm').Table, Owner extends str
  * @template {string} [Owner=never]
  * @param {T} table
  * @param {CrudOptions<T, Owner>} [options]
- * @returns {import('@hono/zod-openapi').OpenAPIHono<import('./types.js').KitEnv, import('./crud.types.js').CrudSchema<T, Owner>, '/'>}
+ * @returns {import('@hono/zod-openapi').OpenAPIHono<import('hono').Env, import('./crud.types.js').CrudSchema<T, Owner>, '/'>}
  */
-export declare function crud<T extends import('drizzle-orm').Table, Owner extends string = never>(table: T, options?: CrudOptions<T, Owner>): import('@hono/zod-openapi').OpenAPIHono<import('./types.js').KitEnv, import('./crud.types.js').CrudSchema<T, Owner>, '/'>;
+export declare function crud<T extends import('drizzle-orm').Table, Owner extends string = never>(table: T, options?: CrudOptions<T, Owner>): import('@hono/zod-openapi').OpenAPIHono<import('hono').Env, import('./crud.types.js').CrudSchema<T, Owner>, '/'>;
 export {};

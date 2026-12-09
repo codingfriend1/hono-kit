@@ -34,13 +34,15 @@ export const serializeError = (error) =>
     : { error }
 
 /**
- * One log line per request, tied to its request ID. 5xx errors include the stack.
+ * Middleware: sets `c.var.logger` and writes one JSON line per request, tied to the
+ * request ID. 5xx errors include the stack. Use after `requestId()` and `config()`.
  *
- * @param {(c: import('hono').Context) => LogLevel} getLevel
+ * @param {{ level?: LogLevel }} [options] Defaults to LOG_LEVEL from config, then `info`.
  */
-export const requestLogger = (getLevel) =>
+export const logger = ({ level } = {}) =>
   structuredLogger({
-    createLogger: (c) => createLogger(getLevel(c), { requestId: c.var.requestId }),
+    createLogger: (c) =>
+      createLogger(level ?? c.var.config?.LOG_LEVEL ?? 'info', { requestId: c.var.requestId }),
     onResponse: (logger, c, elapsedMs) => {
       logger.info('request', {
         method: c.req.method,

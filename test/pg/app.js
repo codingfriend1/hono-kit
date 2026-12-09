@@ -1,5 +1,15 @@
-import { createApp, crud, passwordless } from '../../src/index.js'
-import { database, id, index, table, text, timestamps, user } from '../../src/neon.js'
+import { requestId } from 'hono/request-id'
+import {
+  auth,
+  config,
+  createRouter,
+  crud,
+  database,
+  health,
+  onError,
+  passwordless,
+} from '../../src/index.js'
+import { neon, id, index, table, text, timestamps, user } from '../../src/neon.js'
 
 export * from '../../src/neon.js'
 
@@ -16,8 +26,9 @@ export const note = table(
   (t) => [index('note_user_id_idx').on(t.userId, t.id)],
 )
 
-export const app = createApp({
-  db: database(),
-  auth: passwordless(),
-  routes: { '/notes': crud(note, { ownedBy: 'userId' }) },
-})
+export const app = createRouter()
+app.use(requestId(), config(), database(neon()), auth(passwordless()))
+app.route('/auth', auth.routes())
+app.route('/notes', crud(note, { ownedBy: 'userId' }))
+app.route('/', health())
+app.onError(onError())
