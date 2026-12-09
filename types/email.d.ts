@@ -13,8 +13,7 @@ export type Email = {
 };
 /**
  * Sends one email through Cloudflare Email Service (the `EMAIL` binding).
- * When ENVIRONMENT is `development`, it also prints the email to the terminal,
- * so you can read sign-in codes and links without a real inbox.
+ * Locally, `wrangler dev` logs the email instead of sending it.
  *
  * @param {Record<string, any>} env
  * @param {Email} email
