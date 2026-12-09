@@ -141,15 +141,19 @@ export const health = () =>
  * @example app.get('/docs', apiReference())
  *
  * @param {{ sources?: { title: string, url: string }[] }} [options]
- *   Defaults to `/openapi.json` and Better Auth's schema at `/auth/open-api/generate-schema`.
+ *   Defaults to `/openapi.json` and Better Auth's schema at `{basePath}/open-api/generate-schema`.
  * @returns {import('hono').Handler}
  */
 export const apiReference =
-  ({
-    sources = [
-      { title: 'API', url: '/openapi.json' },
-      { title: 'Auth', url: '/auth/open-api/generate-schema' },
-    ],
-  } = {}) =>
-  (c) =>
-    c.html(docsPage(sources))
+  ({ sources } = {}) =>
+  (c) => {
+    const authPath = c.var.auth?.options?.basePath ?? '/api/auth'
+    return c.html(
+      docsPage(
+        sources ?? [
+          { title: 'API', url: '/openapi.json' },
+          { title: 'Auth', url: `${authPath}/open-api/generate-schema` },
+        ],
+      ),
+    )
+  }

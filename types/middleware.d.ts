@@ -95,10 +95,10 @@ export declare const health: () => import("@hono/zod-openapi").OpenAPIHono<{
  * @example app.get('/docs', apiReference())
  *
  * @param {{ sources?: { title: string, url: string }[] }} [options]
- *   Defaults to `/openapi.json` and Better Auth's schema at `/auth/open-api/generate-schema`.
+ *   Defaults to `/openapi.json` and Better Auth's schema at `{basePath}/open-api/generate-schema`.
  * @returns {import('hono').Handler}
  */
-export declare const apiReference: ({ sources, }?: {
+export declare const apiReference: ({ sources }?: {
     sources?: {
         title: string;
         url: string;

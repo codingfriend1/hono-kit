@@ -39,7 +39,7 @@ app.use('/notes/*', rateLimit())
 
 const routes = app
   .route('/', health()) // /health and /ready
-  .route('/auth', auth.routes())
+  .route('/api/auth', auth.routes())
   .route('/notes', crud(note, { ownedBy: 'userId' }))
 
 app.doc31('/openapi.json', { openapi: '3.1.0', info: { title: 'My API', version: '1.0.0' } })
@@ -131,7 +131,7 @@ import { authDatabase, sendEmail } from '@codingfriend1/hono-kit'
 export const createAuth = (c) =>
   betterAuth({
     baseURL: c.var.config.APP_URL,
-    basePath: '/auth',
+    basePath: '/api/auth',
     secret: c.env.BETTER_AUTH_SECRET,
     database: authDatabase(c), // Drizzle on c.var.db with the kit's auth tables
     advanced: { ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] } },
@@ -143,10 +143,10 @@ export const createAuth = (c) =>
 
 // src/index.js
 app.use(auth(createAuth))
-app.route('/auth', auth.routes()) // Better Auth errors become Problem Details
+app.route('/api/auth', auth.routes()) // errors become Problem Details; redirects pass through
 ```
 
-The [hono-startup](https://github.com/codingfriend1/hono-startup) template has a complete `src/auth.js` with email codes, passkeys, roles, Turnstile, and database-backed rate limits. The `/d1` and `/neon` auth tables match Better Auth's core schema plus the admin and passkey plugins; add tables for other plugins next to your own.
+The [hono-startup](https://github.com/codingfriend1/hono-startup) template has a complete `src/auth.js` with email codes, magic links, passkeys, roles, Turnstile, and database-backed rate limits. The `/d1` and `/neon` auth tables match Better Auth's core schema plus the admin and passkey plugins; add tables for other plugins next to your own.
 
 ## Errors
 
@@ -175,7 +175,7 @@ const page = await paginate(c.var.db.select().from(note), { column: note.id, lim
 import { testApp } from '@codingfriend1/hono-kit/test'
 import { testDatabase } from '@codingfriend1/hono-kit/d1/test'
 
-const { request, fetch, signIn, emails } = testApp(app, { db: await testDatabase() })
+const { request, fetch, signIn, emails } = testApp(app, { db: await testDatabase() }) // authPath defaults to /api/auth
 const cookie = await signIn('admin@example.com', { role: 'admin' })
 ```
 

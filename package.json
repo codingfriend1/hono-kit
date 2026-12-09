@@ -1,6 +1,6 @@
 {
   "name": "@codingfriend1/hono-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Assemble production-ready Hono APIs on Cloudflare Workers from parts and configuration.",
   "license": "MIT",
   "type": "module",

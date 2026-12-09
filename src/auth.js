@@ -46,7 +46,11 @@ auth.routes = () =>
 
 /** @param {Response} response */
 async function toProblem(response) {
-  if (response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+  // Redirects (such as a magic link's) and successes pass through untouched.
+  if (
+    response.status < 400 ||
+    !response.headers.get('content-type')?.includes('application/json')
+  ) {
     return response
   }
   const body = /** @type {any} */ (await response.json().catch(() => ({})))

@@ -4,6 +4,7 @@ import { TEST_DB } from './middleware.js'
  * @typedef {object} TestOptions
  * @property {any} db From `testDatabase()` in `/d1/test` or `/neon/test`.
  * @property {Record<string, unknown>} [env] Extra or overriding env values.
+ * @property {string} [authPath] Where Better Auth is mounted. Defaults to `/api/auth`.
  */
 
 /**
@@ -14,7 +15,7 @@ import { TEST_DB } from './middleware.js'
  * @param {App} app
  * @param {TestOptions} options
  */
-export function testApp(app, { db, env: overrides = {} }) {
+export function testApp(app, { db, env: overrides = {}, authPath = '/api/auth' }) {
   /** @type {{ to: string, subject: string, text: string }[]} */
   const emails = []
   const env = {
@@ -56,13 +57,13 @@ export function testApp(app, { db, env: overrides = {} }) {
    */
   async function signIn(email = 'user@example.com', { role } = {}) {
     const json = { 'content-type': 'application/json' }
-    await request('/auth/email-otp/send-verification-otp', {
+    await request(`${authPath}/email-otp/send-verification-otp`, {
       method: 'POST',
       headers: json,
       body: JSON.stringify({ email, type: 'sign-in' }),
     })
     const otp = emails.at(-1)?.text.match(/\d{6}/)?.[0]
-    const response = await request('/auth/sign-in/email-otp', {
+    const response = await request(`${authPath}/sign-in/email-otp`, {
       method: 'POST',
       headers: json,
       body: JSON.stringify({ email, otp }),

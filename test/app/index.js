@@ -33,7 +33,7 @@ app.use('/notes/*', rateLimit())
 
 const routes = app
   .route('/', health())
-  .route('/auth', auth.routes())
+  .route('/api/auth', auth.routes())
   .route('/notes', notesRoutes)
   .route('/admin', adminRoutes)
 

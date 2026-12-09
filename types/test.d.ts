@@ -8,11 +8,16 @@ export type TestOptions = {
      * Extra or overriding env values.
      */
     env?: Record<string, unknown>;
+    /**
+     * Where Better Auth is mounted. Defaults to `/api/auth`.
+     */
+    authPath?: string;
 };
 /**
  * @typedef {object} TestOptions
  * @property {any} db From `testDatabase()` in `/d1/test` or `/neon/test`.
  * @property {Record<string, unknown>} [env] Extra or overriding env values.
+ * @property {string} [authPath] Where Better Auth is mounted. Defaults to `/api/auth`.
  */
 /**
  * Wraps an app for tests: an in-memory database, test settings, captured emails,
@@ -22,7 +27,7 @@ export type TestOptions = {
  * @param {App} app
  * @param {TestOptions} options
  */
-export declare function testApp<App extends import('hono').Hono<any, any, any>>(app: App, { db, env: overrides }: TestOptions): {
+export declare function testApp<App extends import('hono').Hono<any, any, any>>(app: App, { db, env: overrides, authPath }: TestOptions): {
     app: App;
     db: any;
     env: {

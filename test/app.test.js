@@ -22,7 +22,7 @@ describe('app', () => {
 
   it('returns auth errors as problems', async () => {
     const { request } = await setup()
-    const response = await request('/auth/sign-in/email-otp', {
+    const response = await request('/api/auth/sign-in/email-otp', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ email: 'user@example.com', otp: '000000' }),
@@ -32,6 +32,25 @@ describe('app', () => {
       status: response.status,
       code: expect.any(String),
     })
+  })
+
+  it('signs in with a magic link', async () => {
+    const { request, emails } = await setup()
+    await request('/api/auth/sign-in/magic-link', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'link@example.com', callbackURL: 'http://localhost/home' }),
+    })
+    const link = emails.at(-1)?.text.match(/https?:\/\/\S+/)?.[0]
+    expect(link).toContain('/api/auth/magic-link/verify')
+    const response = await request(
+      new URL(/** @type {string} */ (link)).pathname + new URL(/** @type {string} */ (link)).search,
+    )
+    expect(response.status).toBe(302)
+    expect(response.headers.get('location')).toBe('http://localhost/home')
+    const cookie = response.headers.get('set-cookie')?.split(';')[0] ?? ''
+    const me = await request('/notes', { headers: { cookie } })
+    expect(me.status).toBe(200)
   })
 
   it('rejects large bodies with a 413 problem', async () => {
@@ -52,7 +71,8 @@ describe('app', () => {
     expect(Object.keys(spec.paths)).toEqual(
       expect.arrayContaining(['/health', '/ready', '/notes', '/notes/{id}', '/admin/stats']),
     )
-    expect((await request('/docs')).status).toBe(200)
+    const docs = await request('/docs')
+    expect(await docs.text()).toContain('/api/auth/open-api/generate-schema')
   })
 
   it('fails clearly when a setting is missing', async () => {

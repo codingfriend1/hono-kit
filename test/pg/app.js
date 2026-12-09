@@ -20,7 +20,7 @@ export const note = table(
 
 export const app = createRouter()
 app.use(requestId(), config(), database(neon()), auth(createAuth))
-app.route('/auth', auth.routes())
+app.route('/api/auth', auth.routes())
 app.route('/notes', crud(note, { ownedBy: 'userId' }))
 app.route('/', health())
 app.onError(onError())
