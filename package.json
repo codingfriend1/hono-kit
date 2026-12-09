@@ -1,0 +1,111 @@
+{
+  "name": "@codingfriend1/hono-kit",
+  "version": "0.1.0",
+  "description": "Assemble production-ready Hono APIs on Cloudflare Workers from parts and configuration.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261208.1",
+    "@electric-sql/pglite": "^0.6.3",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^1.0.0-rc.6",
+    "drizzle-orm": "^1.0.0-rc.6",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "hono": "^5.0.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codingfriend1/hono-kit.git"
+  },
+  "keywords": [
+    "hono",
+    "cloudflare-workers",
+    "drizzle",
+    "better-auth",
+    "openapi",
+    "problem-details"
+  ],
+  "sideEffects": false,
+  "files": [
+    "src",
+    "types",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./d1": {
+      "types": "./types/d1.d.ts",
+      "default": "./src/d1.js"
+    },
+    "./d1/test": {
+      "types": "./types/d1-test.d.ts",
+      "default": "./src/d1-test.js"
+    },
+    "./neon": {
+      "types": "./types/neon.d.ts",
+      "default": "./src/neon.js"
+    },
+    "./neon/test": {
+      "types": "./types/neon-test.d.ts",
+      "default": "./src/neon-test.js"
+    },
+    "./test": {
+      "types": "./types/test.d.ts",
+      "default": "./src/test.js"
+    },
+    "./client": {
+      "types": "./types/client.d.ts",
+      "default": "./src/client.js"
+    },
+    "./types": {
+      "types": "./types/types.d.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "tsc -p jsconfig.json",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "build": "node scripts/build-types.js"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "^1.7.30",
+    "@hono/structured-logger": "^1.0.0",
+    "@hono/zod-openapi": "^1.6.4",
+    "better-auth": "^1.7.30",
+    "hono-problem-details": "^0.13.1",
+    "uuid": "^14.0.3"
+  },
+  "peerDependencies": {
+    "hono": ">=5.0.0",
+    "zod": ">=4.0.0",
+    "drizzle-orm": ">=1.0.0-rc.6 <2",
+    "pg": ">=8.16.3",
+    "@electric-sql/pglite": ">=0.3.0"
+  },
+  "peerDependenciesMeta": {
+    "pg": {
+      "optional": true
+    },
+    "@electric-sql/pglite": {
+      "optional": true
+    }
+  }
+}
