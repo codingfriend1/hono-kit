@@ -1,14 +1,6 @@
 import { requestId } from 'hono/request-id'
-import {
-  auth,
-  config,
-  createRouter,
-  crud,
-  database,
-  health,
-  onError,
-  passwordless,
-} from '../../src/index.js'
+import { auth, config, createRouter, crud, database, health, onError } from '../../src/index.js'
+import { createAuth } from '../auth.js'
 import { neon, id, index, table, text, timestamps, user } from '../../src/neon.js'
 
 export * from '../../src/neon.js'
@@ -27,7 +19,7 @@ export const note = table(
 )
 
 export const app = createRouter()
-app.use(requestId(), config(), database(neon()), auth(passwordless()))
+app.use(requestId(), config(), database(neon()), auth(createAuth))
 app.route('/auth', auth.routes())
 app.route('/notes', crud(note, { ownedBy: 'userId' }))
 app.route('/', health())

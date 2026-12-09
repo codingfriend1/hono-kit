@@ -7,7 +7,6 @@ import {
   bodyLimit,
   database,
   auth,
-  passwordless,
   rateLimit,
   health,
   apiReference,
@@ -15,6 +14,7 @@ import {
   notFound,
   createRouter,
 } from '../../src/index.js'
+import { createAuth } from '../auth.js'
 import { d1 } from './db.js'
 import { adminRoutes } from './admin/admin.routes.js'
 import { notesRoutes } from './notes/notes.routes.js'
@@ -28,7 +28,7 @@ app.use(secureHeaders())
 app.use(cors())
 app.use(bodyLimit())
 app.use(database(d1()))
-app.use(auth(passwordless()))
+app.use(auth(createAuth))
 app.use('/notes/*', rateLimit())
 
 const routes = app

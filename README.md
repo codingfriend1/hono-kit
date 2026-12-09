@@ -14,7 +14,6 @@ import {
   bodyLimit,
   database,
   auth,
-  passwordless,
   rateLimit,
   health,
   apiReference,
@@ -23,6 +22,7 @@ import {
   crud,
 } from '@codingfriend1/hono-kit'
 import { d1 } from '@codingfriend1/hono-kit/d1'
+import { createAuth } from './auth.js'
 import { note } from './notes/note.table.js'
 
 const app = createRouter()
@@ -34,7 +34,7 @@ app.use(secureHeaders())
 app.use(cors()) // ALLOWED_ORIGINS from config
 app.use(bodyLimit()) // 1 MB, 413 as Problem Details
 app.use(database(d1())) // c.var.db
-app.use(auth(passwordless())) // c.var.auth
+app.use(auth(createAuth)) // c.var.auth, your Better Auth setup
 app.use('/notes/*', rateLimit())
 
 const routes = app
@@ -57,7 +57,7 @@ Start from the [hono-startup](https://github.com/codingfriend1/hono-startup) tem
 ## Install
 
 ```sh
-npm install @codingfriend1/hono-kit hono zod drizzle-orm@rc
+npm install @codingfriend1/hono-kit hono zod better-auth drizzle-orm@rc
 ```
 
 Requires Hono 5, Zod 4, Drizzle ORM 1.0, and Node.js 22.13 or later for tests. For Neon, also install `pg`, and `@electric-sql/pglite` for tests.
@@ -66,24 +66,24 @@ Requires Hono 5, Zod 4, Drizzle ORM 1.0, and Node.js 22.13 or later for tests. F
 
 Each takes an optional options object with sensible defaults.
 
-| Part                                             | Kind        | Does                                                                                                                                       |
-| ------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `createRouter()`                                 | router      | `new OpenAPIHono({ defaultHook: validationHook })`: validation errors become 422 problems                                                  |
-| `config(shape?)`                                 | middleware  | Validates APP_NAME, APP_URL, ALLOWED_ORIGINS, ENVIRONMENT, LOG_LEVEL, plus your fields, into `c.var.config`. Fails with one readable error |
-| `logger({ level? })`                             | middleware  | `c.var.logger` and one JSON line per request. 5xx errors include the stack                                                                 |
-| `cors(options?)`                                 | middleware  | Hono's CORS with ALLOWED_ORIGINS and credentials. Any Hono CORS option overrides                                                           |
-| `bodyLimit({ maxSize? })`                        | middleware  | Hono's body limit with a 413 problem                                                                                                       |
-| `database(adapter)`                              | middleware  | `c.var.db` per request. Adapters: `d1({ binding? })` from `/d1`, `neon({ binding? })` from `/neon`                                         |
-| `auth(preset)`                                   | middleware  | `c.var.auth`, the Better Auth instance for this request                                                                                    |
-| `auth.routes()`                                  | router      | Better Auth's endpoints, with its errors converted to Problem Details                                                                      |
-| `passwordless(options?)`                         | auth preset | Email codes, passkeys, roles, Turnstile, database-backed rate limits                                                                       |
-| `requireAuth(...roles)`, `requireRole(...roles)` | middleware  | 401 when signed out, 403 when banned or missing a role                                                                                     |
-| `optionalAuth()`                                 | middleware  | Loads `c.var.user` if signed in                                                                                                            |
-| `rateLimit({ binding?, key? })`                  | middleware  | Workers Rate Limiting binding, per user or IP                                                                                              |
-| `health()`                                       | router      | `/health` and `/ready`                                                                                                                     |
-| `crud(table, options?)`                          | router      | List, get, create, update, delete with cursor pagination                                                                                   |
-| `apiReference({ sources? })`                     | handler     | Scalar API reference for your spec and Better Auth's                                                                                       |
-| `onError()`, `notFound()`                        | handlers    | Problem Details for every error                                                                                                            |
+| Part                                             | Kind       | Does                                                                                                                                       |
+| ------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `createRouter()`                                 | router     | `new OpenAPIHono({ defaultHook: validationHook })`: validation errors become 422 problems                                                  |
+| `config(shape?)`                                 | middleware | Validates APP_NAME, APP_URL, ALLOWED_ORIGINS, ENVIRONMENT, LOG_LEVEL, plus your fields, into `c.var.config`. Fails with one readable error |
+| `logger({ level? })`                             | middleware | `c.var.logger` and one JSON line per request. 5xx errors include the stack                                                                 |
+| `cors(options?)`                                 | middleware | Hono's CORS with ALLOWED_ORIGINS and credentials. Any Hono CORS option overrides                                                           |
+| `bodyLimit({ maxSize? })`                        | middleware | Hono's body limit with a 413 problem                                                                                                       |
+| `database(adapter)`                              | middleware | `c.var.db` per request. Adapters: `d1({ binding? })` from `/d1`, `neon({ binding? })` from `/neon`                                         |
+| `auth(createAuth)`                               | middleware | `c.var.auth`, from your `(c) => betterAuth({ ... })`, created per request                                                                  |
+| `auth.routes()`                                  | router     | Better Auth's endpoints, with its errors converted to Problem Details                                                                      |
+| `authDatabase(c)`                                | helper     | Better Auth's `database` option: Drizzle on `c.var.db` with the auth tables, for D1 or Neon                                                |
+| `requireAuth(...roles)`, `requireRole(...roles)` | middleware | 401 when signed out, 403 when banned or missing a role                                                                                     |
+| `optionalAuth()`                                 | middleware | Loads `c.var.user` if signed in                                                                                                            |
+| `rateLimit({ binding?, key? })`                  | middleware | Workers Rate Limiting binding, per user or IP                                                                                              |
+| `health()`                                       | router     | `/health` and `/ready`                                                                                                                     |
+| `crud(table, options?)`                          | router     | List, get, create, update, delete with cursor pagination                                                                                   |
+| `apiReference({ sources? })`                     | handler    | Scalar API reference for your spec and Better Auth's                                                                                       |
+| `onError()`, `notFound()`                        | handlers   | Problem Details for every error                                                                                                            |
 
 Other modules: `/d1` and `/neon` (adapter, column helpers, auth tables), `/d1/test` and `/neon/test` (`testDatabase()`), `/test` (`testApp()`), `/client` (`createClient()` and `Client<AppType>`).
 
@@ -93,16 +93,15 @@ Other modules: `/d1` and `/neon` (adapter, column helpers, auth tables), `/d1/te
 
 ```js
 import { createRoute, z } from '@hono/zod-openapi'
-import { createRouter, crud, requireAuth, requireRole, currentUser } from '@codingfriend1/hono-kit'
+import { createRouter, crud, requireRole, currentUser } from '@codingfriend1/hono-kit'
 
 export const notes = createRouter()
-  .use(requireAuth())
-  .route('/', crud(note, { ownedBy: 'userId' }))
+  .route('/', crud(note, { ownedBy: 'userId' })) // crud requires sign-in by default
   .openapi(createRoute({ method: 'post', path: '/{id}/archive', middleware: [requireRole('admin')], ... }),
     async (c) => { /* c.var.db, currentUser(c), c.var.logger */ })
 ```
 
-Chain calls so `hc` gets the route types, as the [Hono RPC docs](https://hono.dev/docs/guides/rpc) describe.
+Chain calls so `hc` gets the route types, as the [Hono RPC docs](https://hono.dev/docs/guides/rpc) describe. Put middleware in each route's `middleware`, or call `router.use()` as its own statement: in Hono 5, chaining after `.use()` drops the route types.
 
 ## crud(table, options)
 
@@ -120,24 +119,34 @@ The table needs an `id()` primary key.
 
 ## Auth
 
+Your Better Auth configuration stays in your project, so every option is in view. The kit supplies the pieces that connect it to Hono and Workers.
+
 ```js
-app.use(
-  auth(
-    passwordless({
-      passkey: { rpID: 'example.com' }, // share passkeys across subdomains
-      plugins: [twoFactor()], // any Better Auth plugin
-      options: (c) => ({
-        socialProviders: {
-          github: { clientId: c.env.GITHUB_ID, clientSecret: c.env.GITHUB_SECRET },
-        },
-      }),
-    }),
-  ),
-)
-app.route('/auth', auth.routes())
+// src/auth.js
+import { betterAuth } from 'better-auth'
+import { emailOTP } from 'better-auth/plugins/email-otp'
+import { admin } from 'better-auth/plugins/admin'
+import { authDatabase, sendEmail } from '@codingfriend1/hono-kit'
+
+export const createAuth = (c) =>
+  betterAuth({
+    baseURL: c.var.config.APP_URL,
+    basePath: '/auth',
+    secret: c.env.BETTER_AUTH_SECRET,
+    database: authDatabase(c), // Drizzle on c.var.db with the kit's auth tables
+    advanced: { ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] } },
+    plugins: [
+      emailOTP({ sendVerificationOTP: ({ email, otp }) => sendEmail(c.env, { to: email, ... }) }),
+      admin(), // roles for requireAuth('admin')
+    ],
+  })
+
+// src/index.js
+app.use(auth(createAuth))
+app.route('/auth', auth.routes()) // Better Auth errors become Problem Details
 ```
 
-Reads BETTER_AUTH_SECRET, EMAIL_FROM, and TURNSTILE_SECRET_KEY (required in production). Other options: `basePath`, `adminRoles`, `defaultRole`, `otpEmail`, and `otpExpiresIn`. To write your own preset, start from `passwordlessOptions(c)`.
+The [hono-startup](https://github.com/codingfriend1/hono-startup) template has a complete `src/auth.js` with email codes, passkeys, roles, Turnstile, and database-backed rate limits. The `/d1` and `/neon` auth tables match Better Auth's core schema plus the admin and passkey plugins; add tables for other plugins next to your own.
 
 ## Errors
 

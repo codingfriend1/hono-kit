@@ -4,8 +4,7 @@ export { logger, createLogger, serializeError } from './logger.js'
 export { cors, bodyLimit, database, rateLimit, health, apiReference } from './middleware.js'
 export {
   auth,
-  passwordless,
-  passwordlessOptions,
+  authDatabase,
   requireAuth,
   requireRole,
   optionalAuth,

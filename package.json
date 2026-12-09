@@ -8,11 +8,13 @@
     "node": ">=22.13"
   },
   "devDependencies": {
+    "@better-auth/passkey": "^1.7.30",
     "@cloudflare/workers-types": "^5.20261208.1",
     "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
+    "better-auth": "^1.7.30",
     "drizzle-kit": "^1.0.0-rc.6",
     "drizzle-orm": "^1.0.0-rc.6",
     "eslint": "^10.16.0",
@@ -86,10 +88,8 @@
     "build": "node scripts/build-types.js"
   },
   "dependencies": {
-    "@better-auth/passkey": "^1.7.30",
     "@hono/structured-logger": "^1.0.0",
     "@hono/zod-openapi": "^1.6.4",
-    "better-auth": "^1.7.30",
     "hono-problem-details": "^0.13.1",
     "uuid": "^14.0.3"
   },
@@ -98,7 +98,8 @@
     "zod": ">=4.0.0",
     "drizzle-orm": ">=1.0.0-rc.6 <2",
     "pg": ">=8.16.3",
-    "@electric-sql/pglite": ">=0.3.0"
+    "@electric-sql/pglite": ">=0.3.0",
+    "better-auth": ">=1.7.30"
   },
   "peerDependenciesMeta": {
     "pg": {
