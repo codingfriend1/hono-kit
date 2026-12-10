@@ -29,7 +29,7 @@ const app = createRouter()
 
 app.use(requestId())
 app.use(config({ STRIPE_KEY: z.string() })) // validates the env into c.var.config
-app.use(logger()) // logs tied to the request ID: JSON in production, one readable line in development
+app.use(logger()) // logs tied to the request ID: JSON objects in production, indented text in development
 app.use(secureHeaders())
 app.use(cors()) // ALLOWED_ORIGINS from config
 app.use(bodyLimit()) // 1 MB, 413 as Problem Details
@@ -70,7 +70,7 @@ Each takes an optional options object with sensible defaults.
 | ------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `createRouter()`                                 | router     | `new OpenAPIHono({ defaultHook: validationHook })`: validation errors become 422 problems                                                  |
 | `config(shape?)`                                 | middleware | Validates APP_NAME, APP_URL, ALLOWED_ORIGINS, ENVIRONMENT, LOG_LEVEL, plus your fields, into `c.var.config`. Fails with one readable error |
-| `logger({ level?, format? })`                    | middleware | `c.var.logger` and one line per request. JSON, or readable text when ENVIRONMENT is `development`. 5xx errors include the stack            |
+| `logger({ level?, format? })`                    | middleware | `c.var.logger` and one line per request. JSON objects, or indented text when ENVIRONMENT is `development`. 5xx errors include the stack    |
 | `cors(options?)`                                 | middleware | Hono's CORS with ALLOWED_ORIGINS and credentials. Any Hono CORS option overrides                                                           |
 | `bodyLimit({ maxSize? })`                        | middleware | Hono's body limit with a 413 problem                                                                                                       |
 | `database(adapter)`                              | middleware | `c.var.db` per request. Adapters: `d1({ binding? })` from `/d1`, `neon({ binding? })` from `/neon`                                         |

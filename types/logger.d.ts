@@ -15,10 +15,14 @@ export type Logger = {
     error: LogFn;
     child: (fields: Record<string, unknown>) => Logger;
 };
+/** @typedef {keyof typeof LEVELS} LogLevel */
+/** @typedef {'json' | 'pretty'} LogFormat */
+/** @typedef {(message: string, fields?: Record<string, unknown>) => void} LogFn */
+/** @typedef {{ debug: LogFn, info: LogFn, warn: LogFn, error: LogFn, child: (fields: Record<string, unknown>) => Logger }} Logger */
 /**
- * One readable line for a terminal, such as
- * `23:10:23 INFO  GET /api/auth/get-session 200 16ms`, then `key=value` for other fields.
- * A stack goes on the lines below.
+ * The same object as the `json` format, as indented plain text for a terminal. Under
+ * `wrangler dev`, objects passed to `console` show color codes as text, such as
+ * `\u001b[32m`; a string doesn't. A stack goes on the lines below, so it reads as a stack.
  *
  * @param {Exclude<LogLevel, 'silent'>} level
  * @param {string} message
@@ -28,7 +32,7 @@ export declare function formatPretty(level: Exclude<LogLevel, 'silent'>, message
 /**
  * A tiny logger. In `json` format (the default), each line is an object, which Workers
  * Logs indexes field by field, so pass fields as an object. In `pretty` format, each line
- * is plain text for reading in a terminal.
+ * is the same object as indented text, for reading in a terminal.
  *
  * @param {LogLevel} [level]
  * @param {Record<string, unknown>} [base] Fields added to every line.
@@ -55,8 +59,8 @@ export declare const serializeError: (error: unknown) => {
  * 5xx errors include the stack. Use after `requestId()` and `config()`.
  *
  * Lines are JSON objects for Workers Logs, except when ENVIRONMENT is `development`, where
- * they're plain text for the terminal (`wrangler dev` would print objects across several
- * lines, with color codes).
+ * they're indented text for the terminal (`wrangler dev` would show color codes in
+ * objects as text, such as `\u001b[32m`).
  *
  * @param {{ level?: LogLevel, format?: LogFormat }} [options] `level` defaults to LOG_LEVEL
  *   from config, then `info`. `format` defaults to `pretty` in development, else `json`.

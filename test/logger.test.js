@@ -11,45 +11,34 @@ describe('logger', () => {
     expect(info).toHaveBeenCalledWith({ level: 'info', message: 'done', job: 'purge', rows: 2 })
   })
 
-  it('writes one plain line in pretty format', () => {
+  it('writes indented text in pretty format, with no color codes', () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {})
     createLogger('info', { requestId: 'r1' }, { format: 'pretty' })
-      .child({ job: 'purge' })
-      .info('purged expired data', { sessions: 3, note: 'two words' })
-    expect(info.mock.calls[0][0]).toMatch(
-      /^\d\d:\d\d:\d\d INFO {2}purged expired data job=purge sessions=3 note="two words"$/,
+      .child({ path: '/api/auth/get-session' })
+      .info('request', { status: 200 })
+    expect(info.mock.calls[0][0]).toBe(
+      [
+        '{',
+        '  "level": "info",',
+        '  "message": "request",',
+        '  "requestId": "r1",',
+        '  "path": "/api/auth/get-session",',
+        '  "status": 200',
+        '}',
+      ].join('\n'),
     )
   })
 
-  it('formats request lines like an access log', () => {
-    const line = formatPretty('info', 'request', {
-      requestId: 'abc',
-      method: 'GET',
-      path: '/api/auth/get-session',
-      status: 200,
-      elapsedMs: 16,
-    })
-    expect(line).toMatch(/^\d\d:\d\d:\d\d INFO {2}GET \/api\/auth\/get-session 200 16ms$/)
-  })
-
   it('puts a stack on the lines below', () => {
-    const line = formatPretty('error', 'request failed', {
-      method: 'POST',
-      path: '/notes',
+    const text = formatPretty('error', 'request failed', {
       status: 500,
-      elapsedMs: 3,
-      name: 'Error',
-      message: 'boom',
       stack: 'Error: boom\n    at here',
     })
-    expect(line.split('\n')).toEqual([
-      expect.stringMatching(/ERROR request failed POST \/notes 500 3ms name=Error message=boom$/),
-      'Error: boom',
-      '    at here',
-    ])
+    expect(text.split('\n').slice(-2)).toEqual(['Error: boom', '    at here'])
+    expect(text).not.toContain('"stack"')
   })
 
-  it('uses pretty lines in development and json elsewhere', async () => {
+  it('uses pretty text in development and json elsewhere', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {})
     for (const ENVIRONMENT of ['development', 'production']) {
       const app = new Hono()
