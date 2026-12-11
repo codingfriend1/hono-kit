@@ -9,9 +9,11 @@ export * from './db/auth-tables.pg.js';
  * Hyperdrive pools connections globally,
  * so a client per request is fast.
  *
- * @param {{ binding?: string }} [options]
+ * @param {{ binding?: string, relations?: import('drizzle-orm').AnyRelations }} [options]
+ *   `relations` turns on Drizzle's relational queries, `c.var.db.query`.
  * @returns {import('./middleware.js').DatabaseAdapter}
  */
-export declare const neon: ({ binding }?: {
+export declare const neon: ({ binding, relations }?: {
     binding?: string;
+    relations?: import('drizzle-orm').AnyRelations;
 }) => import('./middleware.js').DatabaseAdapter;

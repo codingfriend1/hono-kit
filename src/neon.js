@@ -19,16 +19,17 @@ import { authTables } from './db/auth-tables.pg.js'
  * Hyperdrive pools connections globally,
  * so a client per request is fast.
  *
- * @param {{ binding?: string }} [options]
+ * @param {{ binding?: string, relations?: import('drizzle-orm').AnyRelations }} [options]
+ *   `relations` turns on Drizzle's relational queries, `c.var.db.query`.
  * @returns {import('./middleware.js').DatabaseAdapter}
  */
-export const neon = ({ binding = 'HYPERDRIVE' } = {}) => ({
+export const neon = ({ binding = 'HYPERDRIVE', relations } = {}) => ({
   provider: 'pg',
   tables: authTables,
   connect: async (env) => {
     const client = new Client({ connectionString: env[binding].connectionString })
     await client.connect()
-    return { db: drizzle({ client }), close: () => client.end() }
+    return { db: drizzle({ client, relations }), close: () => client.end() }
   },
   ping: (db) => db.execute(sql`select 1`),
 })

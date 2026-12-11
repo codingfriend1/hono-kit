@@ -109,15 +109,16 @@ Chain calls so `hc` gets the route types, as the [Hono RPC docs](https://hono.de
 
 The table needs an `id()` primary key.
 
-| Option     | Default                  |                                                                        |
-| ---------- | ------------------------ | ---------------------------------------------------------------------- |
-| `ownedBy`  | none                     | Column with the owner's user ID. Rows are scoped to the signed-in user |
-| `auth`     | `true`                   | `false` for public routes, or a list of roles                          |
-| `fields`   | `{}`                     | Extra input rules, such as `{ title: (s) => s.min(1) }`                |
-| `readOnly` | `[]`                     | Fields clients can't set. `id`, timestamps, and the owner always are   |
-| `only`     | all five                 | Such as `['list', 'get']`                                              |
-| `order`    | `desc`                   | Newest first                                                           |
-| `page`     | `{ size: 20, max: 100 }` |                                                                        |
+| Option       | Default                  |                                                                              |
+| ------------ | ------------------------ | ---------------------------------------------------------------------------- |
+| `ownedBy`    | none                     | Column with the owner's user ID. Rows are scoped to the signed-in user       |
+| `auth`       | `true`                   | `false` for public routes, or a list of roles                                |
+| `middleware` | none                     | More middleware after the sign-in check, as in `createRoute({ middleware })` |
+| `fields`     | `{}`                     | Extra input rules, such as `{ title: (s) => s.min(1) }`                      |
+| `readOnly`   | `[]`                     | Fields clients can't set. `id`, timestamps, and the owner always are         |
+| `only`       | all five                 | Such as `['list', 'get']`                                                    |
+| `order`      | `desc`                   | Newest first                                                                 |
+| `page`       | `{ size: 20, max: 100 }` |                                                                              |
 
 ## Auth
 
@@ -179,6 +180,34 @@ import { testDatabase } from '@codingfriend1/hono-kit/d1/test'
 
 const { request, fetch, signIn, emails } = testApp(app, { db: await testDatabase() }) // authPath defaults to /api/auth
 const cookie = await signIn('admin@example.com', { role: 'admin' })
+```
+
+## Relational queries
+
+Pass your [Drizzle relations](https://orm.drizzle.team/docs/relations-v2) to the adapter (and to `testDatabase()` in tests) to use [`c.var.db.query`](https://orm.drizzle.team/docs/rqb-v2):
+
+```js
+// src/db.js
+export const relations = defineRelations({ user, note }, (r) => ({
+  note: { author: r.one.user({ from: r.note.userId, to: r.user.id }) },
+}))
+app.use(database(d1({ relations })))
+
+// in a route
+const notes = await c.var.db.query.note.findMany({
+  with: { author: true },
+  where: { title: { like: 'A%' } },
+})
+```
+
+For types, register them once in any `.d.ts` file:
+
+```ts
+declare module '@codingfriend1/hono-kit/types' {
+  interface Register {
+    relations: typeof import('./src/db.js').relations
+  }
+}
 ```
 
 ## Typing your own settings

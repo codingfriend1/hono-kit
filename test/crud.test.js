@@ -16,6 +16,14 @@ async function signedIn(email = 'user@example.com') {
 }
 
 describe('crud', () => {
+  it('runs extra middleware after the sign-in check', async () => {
+    const { request, cookie } = await signedIn()
+    expect((await request('/locked-notes')).status).toBe(401)
+    const response = await request('/locked-notes', { headers: { cookie } })
+    expect(response.status).toBe(403)
+    expect(await response.json()).toMatchObject({ detail: 'Locked' })
+  })
+
   it('requires sign-in', async () => {
     const { request } = await setup()
     const response = await request('/notes')

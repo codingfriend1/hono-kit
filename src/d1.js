@@ -14,13 +14,15 @@ import { authTables } from './db/auth-tables.sqlite.js'
  * Database adapter for a D1 binding.
  *
  * @example app.use(database(d1()))
+ * @example app.use(database(d1({ relations }))) // relations from Drizzle's defineRelations()
  *
- * @param {{ binding?: string }} [options]
+ * @param {{ binding?: string, relations?: import('drizzle-orm').AnyRelations }} [options]
+ *   `relations` turns on Drizzle's relational queries, `c.var.db.query`.
  * @returns {import('./middleware.js').DatabaseAdapter}
  */
-export const d1 = ({ binding = 'DB' } = {}) => ({
+export const d1 = ({ binding = 'DB', relations } = {}) => ({
   provider: 'sqlite',
   tables: authTables,
-  connect: async (env) => ({ db: drizzle(env[binding]), close: async () => {} }),
+  connect: async (env) => ({ db: drizzle(env[binding], { relations }), close: async () => {} }),
   ping: (db) => db.run(sql`select 1`),
 })
