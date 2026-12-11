@@ -74,7 +74,7 @@ Each takes an optional options object with sensible defaults.
 | `cors(options?)`                                 | middleware | Hono's CORS with ALLOWED_ORIGINS and credentials. Any Hono CORS option overrides                                                           |
 | `bodyLimit({ maxSize? })`                        | middleware | Hono's body limit with a 413 problem                                                                                                       |
 | `database(adapter)`                              | middleware | `c.var.db` per request. Adapters: `d1({ binding? })` from `/d1`, `neon({ binding? })` from `/neon`                                         |
-| `auth(createAuth)`                               | middleware | `c.var.auth`, from your `(c) => betterAuth({ ... })`, created per request                                                                  |
+| `auth(createAuth)`                               | middleware | `c.var.auth`, from your `(c) => betterAuth({ ... })`, created on first use in each request                                                 |
 | `auth.routes()`                                  | router     | Better Auth's endpoints, with its errors converted to Problem Details                                                                      |
 | `authDatabase(c)`                                | helper     | Better Auth's `database` option: Drizzle on `c.var.db` with the auth tables, for D1 or Neon                                                |
 | `requireAuth(...roles)`, `requireRole(...roles)` | middleware | 401 when signed out, 403 when banned or missing a role                                                                                     |
@@ -85,7 +85,9 @@ Each takes an optional options object with sensible defaults.
 | `apiReference({ sources? })`                     | handler    | Scalar API reference for your spec and Better Auth's                                                                                       |
 | `onError()`, `notFound()`                        | handlers   | Problem Details for every error                                                                                                            |
 
-Other modules: `/d1` and `/neon` (adapter, column helpers, auth tables), `/d1/test` and `/neon/test` (`testDatabase()`), `/test` (`testApp()`), `/client` (`createClient()` and `Client<AppType>`).
+Helpers: `list(item?)` reads a comma-separated var into an array, checking each item (`list(z.email())`); `flag()` reads `"true"`/`"false"`.
+
+Other modules: `/d1` and `/neon` (adapter, column helpers, auth tables), `/d1/test` and `/neon/test` (`testDatabase()`), `/test` (`testApp()`), `/client` (`createClient()` and `Client<AppType>`), `/cli` (helpers for Node scripts, below).
 
 `c.var.db`, `c.var.user`, `c.var.config`, `c.var.logger`, and `c.var.auth` are typed in every handler, with no generics. Importing `/d1` or `/neon` sets the database type.
 
@@ -188,6 +190,41 @@ declare module '@codingfriend1/hono-kit/types' {
     config: { STRIPE_KEY: string }
   }
 }
+```
+
+## Command line
+
+The `hono-kit` command works on the Wrangler configs in your project folder (`wrangler.jsonc`, and any others such as a gitignored `wrangler.private.jsonc`). Each config offers a local target and one per environment in its `env` section. When more than one fits, it asks which; `--env` and `--config` (a file name, or `private` for `wrangler.private.jsonc`) answer up front. It prints the Worker and databases before acting, and asks you to type the Worker's name before changing a deployed one (`--yes` skips that, for CI).
+
+```jsonc
+// package.json
+"scripts": {
+  "env": "hono-kit env",
+  "dev": "hono-kit wrangler --only local dev",
+  "deploy": "hono-kit wrangler --only deployed --check-env deploy",
+  "db:migrate": "hono-kit wrangler d1 migrations apply DB"
+}
+```
+
+- **`hono-kit wrangler <command>`** runs any Wrangler command on the chosen target, adding `--config`, `--env`, and for `d1` commands `--local` or `--remote`. `--only local|deployed` limits the choice, and `--check-env` runs the check below first and stops on problems.
+- **`hono-kit env`** checks a target's settings. Vars and local secrets are validated with the Zod fields your app passes to `config()` (exported as `settings` from `src/settings.js`, or `--settings path`), with `.describe()` text shown beside problems. Secrets are the names in the config's [`secrets.required`](https://developers.cloudflare.com/workers/wrangler/configuration/): read from `.dev.vars` locally, and from `wrangler secret list` for deployed targets. It also flags a secret left in `vars` and example values (`example.com`, an all-zero database id) in a deployed environment. In a terminal it offers to generate or type missing secrets, into `.dev.vars` or with `wrangler secret put`. `--check` asks nothing and exits 1 on any problem.
+
+Your own scripts can use the same steps:
+
+```js
+import { chooseTarget, confirmTarget, targetArgs, wrangler } from '@codingfriend1/hono-kit/cli'
+
+const target = await chooseTarget({ env: values.env, config: values.config })
+await confirmTarget(target, { action: `Make ${email} an admin`, yes: values.yes })
+wrangler([
+  'd1',
+  'execute',
+  'DB',
+  ...targetArgs(target),
+  target.remote ? '--remote' : '--local',
+  '--command',
+  sql,
+])
 ```
 
 ## Development

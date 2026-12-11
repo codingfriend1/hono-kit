@@ -1,13 +1,22 @@
 import { z } from 'zod'
 
-/** Comma-separated list, such as `a.com,b.com`. */
-export const list = () =>
-  z.string().transform((value) =>
-    value
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean),
-  )
+/**
+ * Comma-separated list, such as `a.com,b.com`. Pass a schema to check each item.
+ *
+ * @example list(z.email())
+ *
+ * @param {z.ZodType<string>} [item]
+ */
+export const list = (item = z.string()) =>
+  z
+    .string()
+    .transform((value) =>
+      value
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(item))
 
 /** `"true"` or `"false"`, as Wrangler vars are strings. */
 export const flag = () => z.enum(['true', 'false']).transform((value) => value === 'true')
