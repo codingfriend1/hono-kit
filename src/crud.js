@@ -20,6 +20,7 @@ const OPERATIONS = /** @type {const} */ (['list', 'get', 'create', 'update', 're
  * @property {string} [name] Schema name in the docs. Defaults to the table name in PascalCase.
  * @property {string} [tag] Docs group. Defaults to the plural name.
  * @property {boolean | string[]} [auth] `true` requires sign-in, a list requires one of those roles, `false` makes it public. Defaults to `true`.
+ * @property {import('hono').MiddlewareHandler | import('hono').MiddlewareHandler[]} [middleware] More middleware for every route, after the sign-in check, as in `createRoute({ middleware })`. Such as a permission check.
  * @property {Owner} [ownedBy] Column holding the owner's user ID. Rows are scoped to the signed-in user and the column is set on create.
  * @property {Partial<Record<keyof import('drizzle-orm').InferInsertModel<T>, (schema: any) => any>>} [fields] Extra rules for input fields, such as `title: (s) => s.min(1)`.
  * @property {(keyof import('drizzle-orm').InferInsertModel<T>)[]} [readOnly] Fields clients cannot set. `id`, `createdAt`, `updatedAt`, and the owner are always read-only.
@@ -86,19 +87,20 @@ export function crud(table, options = {}) {
 
   const id = columns.id
   const auth = options.auth ?? true
+  const extra = [options.middleware ?? []].flat()
   const guard =
     auth === false
-      ? {}
+      ? { middleware: extra }
       : {
           security: [{ session: [] }],
-          middleware: [requireAuth(...(Array.isArray(auth) ? auth : []))],
+          middleware: [requireAuth(...(Array.isArray(auth) ? auth : [])), ...extra],
         }
   const json = (/** @type {z.ZodType} */ schema) => ({
     content: { 'application/json': { schema } },
   })
   const errors = {
     ...(auth !== false && { 401: problemDetailsResponse(401) }),
-    ...(Array.isArray(auth) && { 403: problemDetailsResponse(403) }),
+    ...((Array.isArray(auth) || extra.length > 0) && { 403: problemDetailsResponse(403) }),
     422: problemDetailsResponse(422),
   }
   const missing = { 404: problemDetailsResponse(404) }

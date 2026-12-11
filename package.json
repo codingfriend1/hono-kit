@@ -1,6 +1,6 @@
 {
   "name": "@codingfriend1/hono-kit",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Assemble production-ready Hono APIs on Cloudflare Workers from parts and configuration.",
   "license": "MIT",
   "type": "module",
@@ -75,6 +75,10 @@
       "types": "./types/client.d.ts",
       "default": "./src/client.js"
     },
+    "./cli": {
+      "types": "./types/cli.d.ts",
+      "default": "./src/cli.js"
+    },
     "./types": {
       "types": "./types/types.d.ts"
     }
@@ -88,18 +92,19 @@
     "build": "node scripts/build-types.js"
   },
   "dependencies": {
+    "@clack/prompts": "^1.9.0",
     "@hono/structured-logger": "^1.0.0",
     "@hono/zod-openapi": "^1.6.4",
     "hono-problem-details": "^0.13.1",
     "uuid": "^14.0.3"
   },
   "peerDependencies": {
-    "hono": ">=5.0.0",
-    "zod": ">=4.0.0",
-    "drizzle-orm": ">=1.0.0-rc.6 <2",
-    "pg": ">=8.16.3",
     "@electric-sql/pglite": ">=0.3.0",
-    "better-auth": ">=1.7.30"
+    "better-auth": ">=1.7.30",
+    "drizzle-orm": ">=1.0.0-rc.6 <2",
+    "hono": ">=5.0.0",
+    "pg": ">=8.16.3",
+    "zod": ">=4.0.0"
   },
   "peerDependenciesMeta": {
     "pg": {
@@ -108,5 +113,8 @@
     "@electric-sql/pglite": {
       "optional": true
     }
+  },
+  "bin": {
+    "hono-kit": "./src/bin.js"
   }
 }

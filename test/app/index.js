@@ -17,7 +17,7 @@ import {
 import { createAuth } from '../auth.js'
 import { d1 } from './db.js'
 import { adminRoutes } from './admin/admin.routes.js'
-import { notesRoutes } from './notes/notes.routes.js'
+import { lockedNotesRoutes, notesRoutes } from './notes/notes.routes.js'
 
 const app = createRouter()
 
@@ -35,6 +35,7 @@ const routes = app
   .route('/', health())
   .route('/api/auth', auth.routes())
   .route('/notes', notesRoutes)
+  .route('/locked-notes', lockedNotesRoutes)
   .route('/admin', adminRoutes)
 
 app.doc31('/openapi.json', { openapi: '3.1.0', info: { title: 'Test API', version: '1.0.0' } })

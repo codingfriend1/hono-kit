@@ -23,7 +23,8 @@ export function authDatabase(c) {
 
 /**
  * Middleware: sets `c.var.auth` to your Better Auth instance for this request.
- * Workers pass env per request, so Better Auth is created per request too. Use after `database()`.
+ * Workers pass env per request, so Better Auth is created per request too, but only when a
+ * route first uses it: requests that never touch auth skip the setup. Use after `database()`.
  *
  * @example app.use(auth(createAuth)) // createAuth = (c) => betterAuth({ ... })
  *
@@ -31,7 +32,21 @@ export function authDatabase(c) {
  */
 export const auth = (createAuth) =>
   createMiddleware(async (c, next) => {
-    c.set('auth', createAuth(c))
+    /** @type {any} */
+    let instance
+    const get = () => (instance ??= createAuth(c))
+    c.set(
+      'auth',
+      /** @type {any} */ (
+        new Proxy(
+          {},
+          {
+            get: (_, key) => Reflect.get(get(), key),
+            has: (_, key) => Reflect.has(get(), key),
+          },
+        )
+      ),
+    )
     await next()
   })
 

@@ -5,10 +5,12 @@ import { migrate } from 'drizzle-orm/pglite/migrator'
 /**
  * In-memory Postgres (PGlite) with your migrations applied. Stands in for Neon in tests.
  *
- * @param {{ migrationsFolder?: string }} [options]
+ * @template {import('drizzle-orm').AnyRelations} [R=import('drizzle-orm').EmptyRelations]
+ * @param {{ migrationsFolder?: string, relations?: R }} [options]
+ *   Pass the same `relations` as the app's adapter.
  */
-export async function testDatabase({ migrationsFolder = 'drizzle' } = {}) {
-  const db = drizzle({ client: new PGlite() })
+export async function testDatabase({ migrationsFolder = 'drizzle', relations } = {}) {
+  const db = drizzle({ client: new PGlite(), relations })
   await migrate(db, { migrationsFolder })
   return db
 }

@@ -1,6 +1,12 @@
 import { z } from 'zod';
-/** Comma-separated list, such as `a.com,b.com`. */
-export declare const list: () => z.ZodPipe<z.ZodString, z.ZodTransform<string[], string>>;
+/**
+ * Comma-separated list, such as `a.com,b.com`. Pass a schema to check each item.
+ *
+ * @example list(z.email())
+ *
+ * @param {z.ZodType<string>} [item]
+ */
+export declare const list: (item?: z.ZodType<string>) => z.ZodPipe<z.ZodPipe<z.ZodString, z.ZodTransform<string[], string>>, z.ZodArray<z.ZodType<string, any, z.core.$ZodTypeInternals<string, any>>>>;
 /** `"true"` or `"false"`, as Wrangler vars are strings. */
 export declare const flag: () => z.ZodPipe<z.ZodEnum<{
     false: "false";
@@ -10,7 +16,7 @@ export declare const flag: () => z.ZodPipe<z.ZodEnum<{
 export declare const baseConfig: {
     APP_NAME: z.ZodString;
     APP_URL: z.ZodURL;
-    ALLOWED_ORIGINS: z.ZodPipe<z.ZodString, z.ZodTransform<string[], string>>;
+    ALLOWED_ORIGINS: z.ZodPipe<z.ZodPipe<z.ZodString, z.ZodTransform<string[], string>>, z.ZodArray<z.ZodType<string, any, z.core.$ZodTypeInternals<string, any>>>>;
     ENVIRONMENT: z.ZodDefault<z.ZodEnum<{
         development: "development";
         production: "production";

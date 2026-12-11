@@ -13,6 +13,10 @@ export type CrudOptions<T extends import('drizzle-orm').Table, Owner extends str
      */
     auth?: boolean | string[];
     /**
+     * More middleware for every route, after the sign-in check, as in `createRoute({ middleware })`. Such as a permission check.
+     */
+    middleware?: import('hono').MiddlewareHandler | import('hono').MiddlewareHandler[];
+    /**
      * Column holding the owner's user ID. Rows are scoped to the signed-in user and the column is set on create.
      */
     ownedBy?: Owner;
