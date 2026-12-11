@@ -38,6 +38,7 @@ describe('cli helpers', () => {
       remote: true,
       worker: 'w',
       label: '',
+      secrets: [],
       wrangler,
     }
     expect(bindingProblems(target)).toEqual([

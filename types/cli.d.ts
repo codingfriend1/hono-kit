@@ -21,6 +21,11 @@ export type Target = {
      */
     label: string;
     /**
+     * Names of secrets in any environment of this config file
+     * (`secrets.required`), so a secret is known as one even where it isn't required.
+     */
+    secrets: string[];
+    /**
      * The resolved Wrangler config for that environment.
      */
     wrangler: any;

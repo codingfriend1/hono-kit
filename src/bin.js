@@ -160,8 +160,8 @@ async function checkEnv(target, { settings = 'src/settings.js', check = false })
   const missingSecrets = []
 
   // Vars and readable secrets against the Zod fields. Deployed secrets can't be read, so
-  // their fields are left out; `secrets.required` covers whether they're set.
-  const unreadable = target.remote ? required : []
+  // their fields are left out and only whether they're set is checked.
+  const unreadable = target.remote ? target.secrets : []
   const schema = z.looseObject(
     Object.fromEntries(Object.entries(fields).filter(([name]) => !unreadable.includes(name))),
   )
@@ -179,14 +179,18 @@ async function checkEnv(target, { settings = 'src/settings.js', check = false })
   const lines = []
   for (const [name, field] of Object.entries(fields)) {
     const about = field.description ? `\n  ${field.description}` : ''
-    const isSecret = required.includes(name)
+    const isSecret = target.secrets.includes(name)
     if (isSecret) {
       const set = target.remote ? (deployed ? deployed.has(name) : true) : name in local
       if (!set) {
-        missingSecrets.push(name)
-        // Like `wrangler dev`, a missing local secret is only a warning.
-        if (target.remote) problems.push(`${name}: secret not set`)
-        lines.push(`${target.remote ? '✖' : '▲'} ${name}: secret not set${about}`)
+        // Missing matters when this target requires it, or the app can't run without it.
+        if (required.includes(name) || !field.safeParse(undefined).success) {
+          missingSecrets.push(name)
+          problems.push(`${name}: secret not set`)
+          lines.push(`✖ ${name}: secret not set${about}`)
+        } else {
+          lines.push(`· ${name}: not set`)
+        }
         continue
       }
     }
@@ -196,14 +200,17 @@ async function checkEnv(target, { settings = 'src/settings.js', check = false })
     } else if (target.remote && !isSecret && isPlaceholder(vars[name])) {
       problems.push(`${name}: still an example value`)
       lines.push(`✖ ${name}: still the example value ${vars[name]}${about}`)
-    } else if (isSecret || name in values) {
-      const secret = target.remote && !deployed ? 'secret, not checked' : 'set (secret)'
-      lines.push(`✔ ${name}: ${isSecret ? secret : String(values[name])}`)
+    } else if (isSecret || name in local) {
+      // Never print a secret, or anything from .dev.vars.
+      const where = name in local ? 'set in .dev.vars' : 'set (secret)'
+      lines.push(`✔ ${name}: ${target.remote && !deployed ? 'secret, not checked' : where}`)
+    } else if (name in values) {
+      lines.push(`✔ ${name}: ${String(values[name])}`)
     } else {
       lines.push(`· ${name}: not set`)
     }
   }
-  for (const name of required.filter((name) => name in vars)) {
+  for (const name of target.secrets.filter((name) => name in vars)) {
     problems.push(`${name} is a secret, but it's in ${target.config}'s vars`)
     lines.push(
       `✖ ${name} is a secret, but it's in ${target.config}'s vars, which may be committed. Move it to a secret.`,

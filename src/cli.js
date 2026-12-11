@@ -21,6 +21,8 @@ import * as prompts from '@clack/prompts'
  * @property {boolean} remote Whether it acts on deployed resources (any named environment).
  * @property {string} worker The Worker's name in that environment.
  * @property {string} label Such as `production (wrangler.private.jsonc)`.
+ * @property {string[]} secrets Names of secrets in any environment of this config file
+ *   (`secrets.required`), so a secret is known as one even where it isn't required.
  * @property {any} wrangler The resolved Wrangler config for that environment.
  */
 
@@ -55,15 +57,20 @@ export async function listTargets(cwd = process.cwd()) {
   for (const config of configFiles(cwd)) {
     const path = join(cwd, config)
     const { rawConfig } = wrangler.experimental_readRawConfig({ config: path })
-    for (const env of [undefined, ...Object.keys(rawConfig.env ?? {})]) {
-      const resolved = wrangler.unstable_readConfig({ config: path, env }, { hideWarnings: true })
+    const envs = [undefined, ...Object.keys(rawConfig.env ?? {})]
+    const resolved = envs.map((env) =>
+      wrangler.unstable_readConfig({ config: path, env }, { hideWarnings: true }),
+    )
+    const secrets = [...new Set(resolved.flatMap((c) => c.secrets?.required ?? []))]
+    for (const [index, env] of envs.entries()) {
       targets.push({
         config,
         env,
         remote: env !== undefined,
-        worker: resolved.name,
+        worker: resolved[index].name,
         label: `${env ?? 'local'} (${config})`,
-        wrangler: resolved,
+        secrets,
+        wrangler: resolved[index],
       })
     }
   }
